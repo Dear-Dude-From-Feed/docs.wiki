@@ -3,7 +3,7 @@
 > 요구사항 명세([d2f2-requirements](d2f2-requirements))의 기술 구현 방향을 정의합니다.
 > 코딩 컨벤션은 [개발 가이드라인](d2f2-development-guidelines)을 참조하세요.
 
-> **세분화된 아키텍처**: 영역별 최신 버전은 [architecture/index](architecture/index)를 참조하세요.
+> **세분화된 아키텍처**: 영역별 최신 버전은 [architecture/index](d2f2-arch-index)를 참조하세요.
 > 이 파일은 전체 아키텍처의 통합 스냅샷입니다. 영역별 변경 이력은 `architecture/` 하위 폴더에서 관리됩니다.
 
 ---

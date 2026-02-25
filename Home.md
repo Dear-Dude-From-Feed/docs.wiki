@@ -8,12 +8,12 @@
 
 처음 접하는 개발자는 아래 순서를 따르세요:
 
-1. **[용어 사전](glossary/d2f2-glossary-2026-02-25-1722)** — 도메인·기술 용어 파악
+1. **[용어 사전](d2f2-glossary-2026-02-25-1722)** — 도메인·기술 용어 파악
 2. **[요구사항 명세](d2f2-requirements)** — 무엇을 만드는지 이해
 3. **[아키텍처](d2f2-architecture)** — 어떻게 설계했는지 이해
-4. **[ADR](adr/index)** — 왜 이렇게 결정했는지 이해
+4. **[ADR](d2f2-adr-index)** — 왜 이렇게 결정했는지 이해
 5. **[개발 가이드라인](d2f2-development-guidelines)** — 코딩 규칙 숙지
-6. **[개발 계획](plan/index)** — 구현 순서와 Phase별 범위 파악
+6. **[개발 계획](d2f2-plan-index)** — 구현 순서와 Phase별 범위 파악
 7. **[진행 상태](progress)** — 현재 어디까지 됐는지 확인
 
 ---
@@ -34,10 +34,10 @@
 
 | 인덱스 | 영역 수 | 프리픽스 |
 |--------|--------|---------|
-| [requirements/index](requirements/index) | 14개 | `d2f2-req-` |
-| [architecture/index](architecture/index) | 12개 | `d2f2-arch-` |
-| [guidelines/index](guidelines/index) | 7개 | `d2f2-guide-` |
-| [plan/index](plan/index) | 9개 | `d2f2-plan-` |
+| [requirements/index](d2f2-req-index) | 14개 | `d2f2-req-` |
+| [architecture/index](d2f2-arch-index) | 12개 | `d2f2-arch-` |
+| [guidelines/index](d2f2-guide-index) | 7개 | `d2f2-guide-` |
+| [plan/index](d2f2-plan-index) | 9개 | `d2f2-plan-` |
 
 > **통합 vs 세분화**: 통합 문서는 전체를 빠르게 파악할 때, 세분화 문서는 특정 영역의 변경 이력을 추적할 때 사용합니다. **세분화 문서가 원본**이며, 통합 문서는 스냅샷입니다. 세분화 문서 변경 후 통합 문서도 갱신해야 합니다.
 
@@ -45,10 +45,10 @@
 
 | 문서 | 설명 | 관리 방식 |
 |------|------|----------|
-| [개발 계획](plan/index) | Phase 0~7 단계별 구현 계획 | 세분화 (Phase별 독립 파일) |
+| [개발 계획](d2f2-plan-index) | Phase 0~7 단계별 구현 계획 | 세분화 (Phase별 독립 파일) |
 | [진행 상태](progress) | 현재 Phase, 다음 작업, 변경 로그 | **가변 문서** (직접 갱신) |
-| [ADR 인덱스](adr/index) | 아키텍처 결정 기록 | 결정당 1파일 (불변) |
-| [용어 사전](glossary/d2f2-glossary-2026-02-25-1722) | 도메인·기술 용어 정의 | 버전 관리 (변경 시 새 파일) |
+| [ADR 인덱스](d2f2-adr-index) | 아키텍처 결정 기록 | 결정당 1파일 (불변) |
+| [용어 사전](d2f2-glossary-2026-02-25-1722) | 도메인·기술 용어 정의 | 버전 관리 (변경 시 새 파일) |
 | 환경 설정 가이드 | Flutter 버전, 빌드 명령어 등 | Phase 0 완료 후 작성 |
 
 ---

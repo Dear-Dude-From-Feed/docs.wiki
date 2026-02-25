@@ -1,6 +1,6 @@
 # d2f2 요구사항 명세
 
-> **세분화된 요구사항**: 영역별 최신 버전은 [requirements/index](requirements/index)를 참조하세요.
+> **세분화된 요구사항**: 영역별 최신 버전은 [requirements/index](d2f2-req-index)를 참조하세요.
 > 이 파일은 전체 요구사항의 통합 스냅샷입니다. 영역별 변경 이력은 `requirements/` 하위 폴더에서 관리됩니다.
 
 ---
