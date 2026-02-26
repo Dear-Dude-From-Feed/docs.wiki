@@ -98,5 +98,5 @@
 | 2026-02-26 | 6개 패키지 git init + .gitignore 설정 |
 | 2026-02-26 | VS Code 워크스페이스 파일에 5개 패키지 경로 추가 |
 | 2026-02-26 | 문서 갱신: plugin-system, layers 아키텍처 새 버전 (2026-02-26-0713) + 통합 스냅샷 갱신 |
-| 2026-02-26 | 트레이 서비스 정리: HUD 하드코딩 제거, TrayMenuItem 확장 모델 도입, plugin_initializer 간소화 |
-| 2026-02-26 | 문서 갱신: plugin-system 새 버전 (2026-02-26-0750) — 트레이 메뉴 확장 패턴 + PluginInitializer 시퀀스 추가 |
+| 2026-02-26T07:48:10 | 트레이 서비스 정리: HUD 하드코딩 제거, TrayMenuItem 확장 모델 도입, plugin_initializer 간소화 |
+| 2026-02-26T07:50:23 | 문서 갱신: plugin-system 새 버전 (2026-02-26-0750) — 트레이 메뉴 확장 패턴 + PluginInitializer 시퀀스 추가 |
