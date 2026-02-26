@@ -158,6 +158,20 @@ Handler에서 개별 삭제 로직을 구현하지 않습니다.
 
 ## 플러그인 시스템
 
+### 패키지 구조
+
+```
+packages/
+├── d2f2_plugin_api/          # 공유 계약 (PluginManifest, DomainPlugin, PluginEvent, PluginEventStream, HudSettings)
+├── d2f2_hud_plugin/          # HUD 오버레이 플러그인 (독립 패키지, d2f2_plugin_api만 의존)
+
+d2f2core/lib/application/adapters/
+├── event_bus_plugin_adapter.dart  # EventBus → PluginEventStream 어댑터
+└── settings_adapter.dart          # AppSettings → HudSettings 변환
+```
+
+의존성: `d2f2_hud_plugin → d2f2_plugin_api ← d2f2core`
+
 ### 플러그인 타입
 
 | 타입 | 설명 |
@@ -177,12 +191,14 @@ Handler에서 개별 삭제 로직을 구현하지 않습니다.
   "permissions": ["data.read", "events.subscribe", "storage"],
   "commands": ["CompleteSchedule", "UncompleteSchedule"],
   "extensionPoints": ["ui.game_detail_tab"],
+  "capabilities": ["hud"],
   "minPluginApiVersion": "1.0.0"
 }
 ```
 
 - `permissions`: 데이터 읽기, 이벤트 구독, UI 등 기능 권한
 - `commands`: 플러그인이 dispatch할 수 있는 Command 목록 (없으면 dispatch 불가)
+- `capabilities`: 플러그인이 제공하는 기능 태그
 
 ### 권한 모델
 
@@ -262,11 +278,19 @@ Handler에서 개별 삭제 로직을 구현하지 않습니다.
 | `ui.game_detail_tab` | 게임 상세 탭 |
 | `ui.dashboard_widget` | 대시보드 위젯 |
 
-### 플러그인 라이프사이클
+### PluginHost 라이프사이클
 
 ```
-설치 → 활성화 ↔ 비활성화 → 삭제
+install → activate ↔ deactivate → uninstall
 ```
+
+| 상태 | 설명 |
+|------|------|
+| `installed` | 등록됨, 미활성 |
+| `active` | `activate()` 호출됨, 이벤트 구독 중 |
+| `inactive` | 비활성화됨, 데이터 유지 |
+
+API: `install(DomainPlugin)`, `activate(id)`, `deactivate(id)`, `uninstall(id)`, `getPlugin<T>(id)`, `disposeAll()`
 
 - **설치**: 매니페스트 검증 → 권한 고지 → 사용자 확인
 - **비활성화**: 플러그인 데이터 유지, UI/기여 항목 제거
@@ -277,16 +301,24 @@ Handler에서 개별 삭제 로직을 구현하지 않습니다.
 
 ## HUD 플러그인 아키텍처
 
-### 멀티윈도우 구조
+> 상세: [architecture/hud](architecture/hud/d2f2-arch-hud-2026-02-26-1430)
 
-HUD 플러그인은 별도의 Flutter 엔진 프로세스로 실행됩니다.
+HUD 플러그인은 `packages/d2f2_hud_plugin/`에 독립 패키지로 존재하며, `d2f2_plugin_api`만 의존합니다.
+
+### 멀티윈도우 구조
 
 ```
 Main Process (Core + Dashboard)        HUD Process (HUD Plugin)
 ──────────────────────────────         ─────────────────────────
 Flutter Engine (~100–120MB)            Flutter Engine (~80–100MB)
 Drift DB (SQLite)                      DB 없음 — IPC 전용
-Plugin API (event bus)       ──IPC──►  Plugin API Client
+PluginEventStream (어댑터)   ──IPC──►  PluginEvent 수신
+```
+
+### 이벤트 흐름
+
+```
+코어 EventBus → EventBusPluginAdapter → PluginEventStream → HudPlugin → IPC → HudWindowApp
 ```
 
 ### IPC 데이터 흐름
@@ -294,12 +326,17 @@ Plugin API (event bus)       ──IPC──►  Plugin API Client
 HUD는 **읽기 전용**입니다. 코어 → HUD 단방향 데이터 푸시만 존재합니다.
 
 1. **핸드셰이크**: 코어가 HUD 윈도우를 생성하고 초기 스냅샷(미완료 스케줄 목록) 전송
-2. **이벤트 구독**: HUD는 `ScheduleCompletedEvent`, `ScheduleResetEvent`, `SettingsChangedEvent` 등 DomainEvent를 구독
-3. **실시간 업데이트**: 코어 EventBus에서 이벤트 발생 시 IPC로 HUD에 전달
+2. **이벤트 구독**: HudPlugin이 `PluginEventStream`을 통해 `schedule.completed`, `schedule.uncompleted` 이벤트 구독
+3. **실시간 업데이트**: 이벤트 발생 시 `updateItems` IPC 메서드로 서브윈도우에 전달
 4. **렌더링**: HUD는 수신한 데이터만으로 렌더링 (DB 직접 접근 없음, Command dispatch 없음)
 
 클릭 패스스루(always-on-top + 마우스 이벤트 투과)가 핵심이므로, 사용자 조작은 받지 않습니다.
 완료 체크 등 인터랙션은 메인 대시보드 또는 트레이 메뉴에서 수행합니다.
+
+### macOS 오버레이
+
+네이티브 MethodChannel(`d2f2/hud-overlay`)로 NSWindow 속성 설정: `.floating` level, 투명 배경, `ignoresMouseEvents`, `canJoinAllSpaces`.
+풀스크린 게임에서는 동작하지 않음 (Windowed/Borderless만 지원).
 
 ### 메모리 전략
 
