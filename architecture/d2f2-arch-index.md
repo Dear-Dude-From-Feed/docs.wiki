@@ -23,9 +23,9 @@
 | 영역 | 최신 파일 | 설명 |
 |------|----------|------|
 | tech-stack | [d2f2-arch-tech-stack-2026-02-25-1712](d2f2-arch-tech-stack-2026-02-25-1712) | 기술 스택 |
-| layers | [d2f2-arch-layers-2026-02-25-1712](d2f2-arch-layers-2026-02-25-1712) | 레이어 구조 (Clean Architecture) |
+| layers | [d2f2-arch-layers-2026-02-26-0713](layers/d2f2-arch-layers-2026-02-26-0713) | 레이어 구조 (Clean Architecture) |
 | data-model | [d2f2-arch-data-model-2026-02-25-1712](d2f2-arch-data-model-2026-02-25-1712) | 데이터 모델 |
-| plugin-system | [d2f2-arch-plugin-system-2026-02-26-1430](plugin-system/d2f2-arch-plugin-system-2026-02-26-1430) | 플러그인 시스템 |
+| plugin-system | [d2f2-arch-plugin-system-2026-02-26-0750](plugin-system/d2f2-arch-plugin-system-2026-02-26-0750) | 플러그인 시스템 |
 | hud | [d2f2-arch-hud-2026-02-26-1430](hud/d2f2-arch-hud-2026-02-26-1430) | HUD 플러그인 아키텍처 |
 | command | [d2f2-arch-command-2026-02-25-1712](d2f2-arch-command-2026-02-25-1712) | Command 아키텍처 |
 | ui-hierarchy | [d2f2-arch-ui-hierarchy-2026-02-25-1712](d2f2-arch-ui-hierarchy-2026-02-25-1712) | UI 계층 구조 |

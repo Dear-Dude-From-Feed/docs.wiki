@@ -11,7 +11,7 @@
 |------|-----|
 | **현재 Phase** | Phase 7 완료 |
 | **마지막 갱신** | 2026-02-26 |
-| **다음 작업** | 런타임 QA 진행 중 |
+| **다음 작업** | 플러그인 분리 완료 → 빌드 검증 |
 
 ---
 
@@ -90,3 +90,13 @@
 | 2026-02-26 | HUD 플러그인 분리: `packages/d2f2_hud_plugin/` 독립 패키지 + 어댑터 레이어 + PluginHost 업그레이드 |
 | 2026-02-26 | Plugin API 확장: PluginEvent, PluginEventStream, HudSettings DTO, capabilities 필드 |
 | 2026-02-26 | 문서 갱신: plugin-system, hud 아키텍처 새 버전 + 통합 스냅샷 갱신 |
+| 2026-02-26 | 도메인 레이어 추출: `packages/d2f2_domain/` 독립 순수 Dart 패키지 생성, d2f2core 40+ 파일 import 전환 |
+| 2026-02-26 | Plugin API 확장: PluginContext, PluginDataAccess, PluginNotificationService 인터페이스 추가 |
+| 2026-02-26 | 플러그인 3종 분리: d2f2_notification_plugin, d2f2_export_plugin, d2f2_statistics_plugin 독립 패키지 |
+| 2026-02-26 | 코어 어댑터 추가: PluginContextAdapter, PluginDataAccessAdapter, PluginNotificationAdapter |
+| 2026-02-26 | 제로-플러그인 모드: PluginRegistrar 콜백 패턴 + dynamic dispatch, 코어 pubspec에서 플러그인 의존성 제거 |
+| 2026-02-26 | 6개 패키지 git init + .gitignore 설정 |
+| 2026-02-26 | VS Code 워크스페이스 파일에 5개 패키지 경로 추가 |
+| 2026-02-26 | 문서 갱신: plugin-system, layers 아키텍처 새 버전 (2026-02-26-0713) + 통합 스냅샷 갱신 |
+| 2026-02-26 | 트레이 서비스 정리: HUD 하드코딩 제거, TrayMenuItem 확장 모델 도입, plugin_initializer 간소화 |
+| 2026-02-26 | 문서 갱신: plugin-system 새 버전 (2026-02-26-0750) — 트레이 메뉴 확장 패턴 + PluginInitializer 시퀀스 추가 |

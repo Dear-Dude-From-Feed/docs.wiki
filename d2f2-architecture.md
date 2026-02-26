@@ -24,22 +24,59 @@
 
 ## 레이어 구조 (Clean Architecture)
 
+### 모노레포 패키지 구조
+
+```
+02.d2f2/
+├── d2f2core/                  # Flutter 앱 (코어)
+├── d2f2wiki/                  # 프로젝트 위키
+└── packages/
+    ├── d2f2_domain/           # 공유 도메인 레이어 (순수 Dart)
+    ├── d2f2_plugin_api/       # 플러그인 API 계약
+    ├── d2f2_hud_plugin/       # HUD 오버레이 플러그인
+    ├── d2f2_notification_plugin/  # 알림 플러그인
+    ├── d2f2_export_plugin/    # 내보내기 플러그인
+    └── d2f2_statistics_plugin/  # 통계 플러그인
+```
+
+### d2f2core 내부 레이어
+
 ```
 presentation/    ← Screen / View / Widget + 화면 전환 Handler (비즈니스 로직 없음)
-application/     ← Command(sealed), Dispatcher, Handler(abstract), 데이터 Handler, EventBus, Provider
-domain/          ← Entity, Repository Interface, DomainEvent(sealed)
+application/     ← Command(sealed), Dispatcher, Handler(abstract), 데이터 Handler, EventBus, Provider, Adapters
+domain/          ← (d2f2_domain 패키지로 추출됨) → re-export only
 infrastructure/  ← Repository Impl, DB, IPC, Platform Services (Tray, Window)
 ```
 
 **의존성 방향**: `presentation → application → domain ← infrastructure`
 
-- `domain` 레이어는 순수 Dart만 사용 (Flutter 패키지 import 금지)
+### d2f2_domain 패키지
+
+도메인 레이어는 `packages/d2f2_domain/`으로 추출되어 순수 Dart 패키지로 독립. entities(Game, Schedule, CompletionRecord, AppSettings, Preset), enums(CycleType, PresetSource), repositories(5개 추상 인터페이스), value_objects(CycleKey), events(DomainEvent sealed class)를 포함합니다. 코어와 모든 플러그인이 이 패키지를 공유 의존합니다.
+
+### 패키지 의존성 그래프
+
+```
+d2f2core ──→ d2f2_plugin_api ──→ d2f2_domain
+                  ↑
+         d2f2_hud_plugin
+         d2f2_notification_plugin
+         d2f2_export_plugin
+         d2f2_statistics_plugin
+```
+
+코어는 플러그인 패키지에 직접 의존하지 않습니다 (제로-플러그인 빌드 가능).
+
+### 레이어 규칙
+
+- `domain` 레이어(d2f2_domain)는 순수 Dart만 사용 (Flutter 패키지 import 금지)
 - `infrastructure`는 `domain` 인터페이스를 구현하며 `presentation`을 참조하지 않음
 - `ResetTimerService`(infrastructure)는 `EventBus`(application)에 직접 의존하지 않음 — `domain`에 정의된 `DomainEventPublisher` 인터페이스에 의존
 - `Handler`(abstract)는 `application`에 정의, 구현체는 성격에 따라 배치:
   - 데이터 Handler → `application` (Repository 등 domain 인터페이스 의존)
   - 화면 전환 Handler → `presentation` (go_router 등 Flutter 의존)
   - 조립은 `main.dart`(composition root)에서 Dispatcher에 등록
+- 코어는 어댑터 레이어(`application/adapters/`)를 통해 내부 타입을 Plugin API DTO로 변환
 
 ---
 
@@ -162,15 +199,44 @@ Handler에서 개별 삭제 로직을 구현하지 않습니다.
 
 ```
 packages/
-├── d2f2_plugin_api/          # 공유 계약 (PluginManifest, DomainPlugin, PluginEvent, PluginEventStream, HudSettings)
-├── d2f2_hud_plugin/          # HUD 오버레이 플러그인 (독립 패키지, d2f2_plugin_api만 의존)
+├── d2f2_domain/               # 공유 도메인 (순수 Dart)
+├── d2f2_plugin_api/           # 공유 계약 (DomainPlugin, PluginContext, PluginDataAccess, PluginNotificationService 등)
+├── d2f2_hud_plugin/           # HUD 오버레이 플러그인
+├── d2f2_notification_plugin/  # 알림 스케줄링 플러그인
+├── d2f2_export_plugin/        # CSV/JSON 내보내기 플러그인
+└── d2f2_statistics_plugin/    # 완료율/트렌드 통계 플러그인
 
 d2f2core/lib/application/adapters/
-├── event_bus_plugin_adapter.dart  # EventBus → PluginEventStream 어댑터
-└── settings_adapter.dart          # AppSettings → HudSettings 변환
+├── event_bus_plugin_adapter.dart       # EventBus → PluginEventStream
+├── settings_adapter.dart              # AppSettings → HudSettings
+├── plugin_context_adapter.dart        # PluginContext 구현
+├── plugin_data_access_adapter.dart    # PluginDataAccess 구현
+└── plugin_notification_adapter.dart   # PluginNotificationService 구현
 ```
 
-의존성: `d2f2_hud_plugin → d2f2_plugin_api ← d2f2core`
+의존성: `플러그인 패키지 → d2f2_plugin_api → d2f2_domain ← d2f2core`
+코어는 플러그인 패키지에 직접 의존하지 않음 (제로-플러그인 빌드 가능).
+
+### 제로-플러그인 모드
+
+코어는 `pubspec.yaml`에서 플러그인 의존성을 주석 처리하여 플러그인 0개로 빌드·실행 가능합니다. `PluginRegistrar` 콜백 패턴으로 main() 이전에 플러그인을 등록하며, 미등록 시 코어만 동작합니다. UI는 `PluginHost.hasCapability()`/`getPlugin()`으로 플러그인 유무를 확인하고, 미설치 시 graceful degradation합니다.
+
+### 트레이 메뉴 확장
+
+트레이 서비스는 `TrayMenuItem` 모델을 사용하여 플러그인이 메뉴 항목을 동적으로 기여할 수 있습니다. 코어는 대시보드/설정/종료 고정 메뉴만 초기화하고, 플러그인은 `activate()` 후 `trayService.updatePluginMenuItems()`로 항목을 추가합니다. 제로-플러그인 모드에서는 코어 메뉴만 표시됩니다.
+
+### 번들 플러그인
+
+| 플러그인 | 패키지 | ID | capabilities |
+|----------|--------|----|-------------|
+| HUD 오버레이 | `d2f2_hud_plugin` | `com.d2f2.hud` | `hud` |
+| 알림 스케줄러 | `d2f2_notification_plugin` | `com.d2f2.notification` | `notification` |
+| 데이터 내보내기 | `d2f2_export_plugin` | `com.d2f2.export` | `export` |
+| 통계 | `d2f2_statistics_plugin` | `com.d2f2.statistics` | `statistics` |
+
+### Plugin API 계약
+
+플러그인은 `activate({PluginContext? context})`에서 PluginContext를 수신하여 데이터(PluginDataAccess), 이벤트(PluginEventStream), 알림(PluginNotificationService), 이벤트 발행(publishEvent)에 접근합니다.
 
 ### 플러그인 타입
 
@@ -179,27 +245,6 @@ d2f2core/lib/application/adapters/
 | `feature` | 독립 UI + 로직 + 격리 저장소를 가지는 기능 모듈 |
 | `data` | 데이터 패키지만 포함 (프리셋 팩 등) |
 
-### 매니페스트 스키마
-
-```json
-{
-  "id": "com.example.plugin",
-  "name": "플러그인 이름",
-  "version": "1.0.0",
-  "author": "작성자",
-  "type": "feature",
-  "permissions": ["data.read", "events.subscribe", "storage"],
-  "commands": ["CompleteSchedule", "UncompleteSchedule"],
-  "extensionPoints": ["ui.game_detail_tab"],
-  "capabilities": ["hud"],
-  "minPluginApiVersion": "1.0.0"
-}
-```
-
-- `permissions`: 데이터 읽기, 이벤트 구독, UI 등 기능 권한
-- `commands`: 플러그인이 dispatch할 수 있는 Command 목록 (없으면 dispatch 불가)
-- `capabilities`: 플러그인이 제공하는 기능 태그
-
 ### 권한 모델
 
 | 권한 | 접근 범위 |
@@ -207,28 +252,25 @@ d2f2core/lib/application/adapters/
 | `data.read` | 게임/스케줄/완료이력 읽기 |
 | `settings.read` | 앱 설정 읽기 |
 | `events.subscribe` | 도메인 이벤트 구독 |
+| `events.publish` | 도메인 이벤트 발행 |
+| `notifications.send` | 알림 발송 |
 | `ui.overlay` | 오버레이 창 등록 |
 | `ui.tray_menu` | 트레이 메뉴 항목 기여 |
-| `ui.menubar` | 메뉴바 아이템 (macOS) |
 | `ui.game_detail_tab` | 게임 상세 탭 추가 |
 | `ui.dashboard_widget` | 대시보드 위젯 추가 |
 | `storage` | 플러그인 전용 격리 저장소 |
-| `notifications.send` | 알림 발송 |
 | `network` | 외부 HTTP 요청 |
 
 ### 도메인 이벤트
 
 코어가 발행하는 이벤트. `events.subscribe` 권한으로 구독.
 
-- **Dart 클래스**: `ScheduleCompletedEvent` 등 sealed class (내부 구현)
-- **이벤트 ID**: `schedule.completed` 등 점 표기 (Plugin API에서 구독 필터로 사용)
-
 | 이벤트 ID | Dart 클래스 | 페이로드 |
 |-----------|------------|---------|
 | `schedule.completed` | `ScheduleCompletedEvent` | `{ scheduleId, cycleKey, completedAt }` |
 | `schedule.uncompleted` | `ScheduleUncompletedEvent` | `{ scheduleId, cycleKey }` |
 | `schedule.reset` | `ScheduleResetEvent` | `{ scheduleId, newCycleKey }` |
-| `schedule.approaching_deadline` | `ScheduleApproachingDeadlineEvent` | `{ scheduleId, minutesRemaining }` |
+| `schedule.approachingDeadline` | `ScheduleApproachingDeadlineEvent` | `{ scheduleId, minutesRemaining }` |
 | `period.started` | `PeriodStartedEvent` | `{ scheduleId, periodId }` |
 | `period.ended` | `PeriodEndedEvent` | `{ scheduleId, periodId }` |
 | `game.activated` | `GameActivatedEvent` | `{ gameId }` |
@@ -290,7 +332,7 @@ install → activate ↔ deactivate → uninstall
 | `active` | `activate()` 호출됨, 이벤트 구독 중 |
 | `inactive` | 비활성화됨, 데이터 유지 |
 
-API: `install(DomainPlugin)`, `activate(id)`, `deactivate(id)`, `uninstall(id)`, `getPlugin<T>(id)`, `disposeAll()`
+API: `install(DomainPlugin)`, `activate(id, {context})`, `activateAll({context})`, `deactivate(id)`, `uninstall(id)`, `getPlugin<T>(id)`, `hasCapability(cap)`, `disposeAll()`
 
 - **설치**: 매니페스트 검증 → 권한 고지 → 사용자 확인
 - **비활성화**: 플러그인 데이터 유지, UI/기여 항목 제거
