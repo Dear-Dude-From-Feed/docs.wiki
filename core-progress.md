@@ -8,9 +8,9 @@
 
 | 항목 | 값 |
 |------|-----|
-| **현재 단계** | 명칭 리네이밍 완료 |
-| **마지막 갱신** | 2026-02-27T22:00 |
-| **다음 작업** | 로컬 빌드 검증 → CLI 소켓 클라이언트 전환 → Flutter Desktop GUI |
+| **현재 단계** | CLI 소켓 클라이언트 전환 완료 |
+| **마지막 갱신** | 2026-02-28T01:30 |
+| **다음 작업** | Flutter Desktop GUI |
 
 ---
 
@@ -18,6 +18,7 @@
 
 | 일시 | 내용 |
 |------|------|
+| 2026-02-28T01:00 | CLI 소켓 클라이언트 전환: main.rs Engine→SocketClient, 프로토콜 타입 d2f2 크레이트 공유, socket_client.rs 신규 (Unix/Windows 플랫폼별 소켓), CLI args [DB_PATH]→--socket <PATH> |
 | 2026-02-27T22:00 | 명칭 리네이밍: crate d2f2_core→d2f2, D2F2Core→Engine, CoreConfig→Config, CoreError→Error, CoreResult→Result, CLI 바이너리 feed/feed-cli 추가. d2f2d/d2f2_cli/테스트 파일 전체 참조 갱신 |
 | 2026-02-27T17:00 | d2f2d v0.1.0 구현: protocol.rs(Request/Response JSON 프로토콜), handler.rs(Arc<Mutex<Engine>> + broadcast 이벤트), server.rs(Unix socket/Windows Named Pipe), main.rs(CLI args, graceful shutdown) |
 | 2026-02-27T16:30 | 코어 직렬화 보강: Command/Query/Event/Error/PresetFilter에 Serialize/Deserialize 추가, 5종 Repository trait에 Send 바운드 추가 |
