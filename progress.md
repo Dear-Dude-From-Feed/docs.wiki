@@ -8,9 +8,9 @@
 
 | 항목 | 값 |
 |------|-----|
-| **현재 단계** | d2f2-core Rust 프로젝트 초기화 |
-| **마지막 갱신** | 2026-02-26T18:54 |
-| **다음 작업** | Cargo 프로젝트 생성 → 데이터 모델 구현 |
+| **현재 단계** | 명칭 리네이밍 완료 (d2f2_core→d2f2, D2F2Core→Engine 등) |
+| **마지막 갱신** | 2026-02-27T22:00 |
+| **다음 작업** | 로컬 빌드 검증 → CLI 소켓 클라이언트 전환 → Flutter Desktop GUI |
 
 ---
 
@@ -18,21 +18,29 @@
 
 | 프로젝트 | 상태 | 비고 |
 |----------|------|------|
-| **d2f2-core** | Rust 프로젝트 초기화 | 헤드리스 엔진 (Rust) |
+| **d2f2** | v0.1.0 완료 | 헤드리스 엔진 라이브러리, 진입점: `d2f2::Engine` |
+| **d2f2d** | v0.1.0 완료 | 데몬 프로세스 — 소켓 IPC 서버 |
+| **d2f2_cli** | v0.1.0 완료 | CLI, 바이너리: `feed` / `feed-cli` (소켓 클라이언트 전환 예정) |
 | **d2f2-flutter** | Phase 7 완료 (archived) | Flutter UI + 플러그인, 상품화 대상 아님 |
 
 ---
 
-## d2f2-core 진행
+## d2f2 (엔진) 진행
 
 → 상세: [core-progress](core-progress)
 
 | 일시 | 내용 |
 |------|------|
+| 2026-02-27T22:00 | 명칭 리네이밍: d2f2_core→d2f2, D2F2Core→Engine, CoreConfig→Config, CoreError→Error, CLI 바이너리 feed/feed-cli |
 | 2026-02-26T18:10 | 프로젝트 방향 결정: d2f2-flutter에서 코어 분리 |
 | 2026-02-26T18:30 | API 명세 v0.1.0 초안 (모델 4+1, 커맨드 12, 쿼리 10, 이벤트 5, 저장소 5) |
 | 2026-02-26T18:35 | 위키 재구성: flutter/ 아카이브 + core/ 신규 섹션 |
 | 2026-02-26T18:35 | 폴더 재구성: d2f2core→d2f2-flutter, packages→d2f2-flutter-*, flutter/ 격리 |
+| 2026-02-27T17:00 | d2f2d v0.1.0 완료: IPC 프로토콜, 핸들러, 소켓 서버, graceful shutdown |
+| 2026-02-27T16:30 | 코어 직렬화 보강: Command/Query/Event/Error에 Serialize/Deserialize, Repository trait에 Send 바운드 |
+| 2026-02-27T15:00 | 아키텍처 결정: 데몬(d2f2d) + 소켓 IPC 구조 |
+| 2026-02-27T13:00 | d2f2_cli v0.1.0, SQLite 저장소 구현 완료 |
+| 2026-02-26T22:30 | 코어 엔진 v0.1.0 전체 구현 (모델·저장소·이벤트·커맨드·쿼리·비즈니스룰·진입점·인메모리저장소·통합테스트) |
 | 2026-02-26T18:54 | 기술 스택 결정: Rust |
 
 ---
