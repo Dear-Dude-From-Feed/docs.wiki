@@ -8,9 +8,9 @@
 
 | 항목 | 값 |
 |------|-----|
-| **현재 단계** | CLI 소켓 클라이언트 전환 완료 |
-| **마지막 갱신** | 2026-02-28T01:30 |
-| **다음 작업** | Flutter Desktop GUI |
+| **현재 단계** | 핸드셰이크 + start/stop/status + verbose 완료 (빌드 검증 필요) |
+| **마지막 갱신** | 2026-02-28T02:30 |
+| **다음 작업** | 빌드 검증 → Flutter Desktop GUI |
 
 ---
 
@@ -31,6 +31,8 @@
 
 | 일시 | 내용 |
 |------|------|
+| 2026-02-28T02:30 | 프로토콜 핸드셰이크(PROTOCOL_VERSION), feed start/stop/status 서브커맨드(d2f2d spawn), --verbose 옵션(데몬/CLI) |
+| 2026-02-28T02:00 | CLI 원샷 모드: `feed games` 등 인자로 즉시 실행, args 파싱 리팩토링. 데몬 Detach 모드: `--daemon`/`--stop`/`--pid`/`--log` (Unix only, daemonize 크레이트) |
 | 2026-02-28T01:00 | CLI 소켓 클라이언트 전환: Engine 직접 사용 → d2f2d 소켓 연결, 프로토콜 타입 d2f2 크레이트로 이동, SocketClient 모듈 신규 작성 |
 | 2026-02-27T22:00 | 명칭 리네이밍: d2f2_core→d2f2, D2F2Core→Engine, CoreConfig→Config, CoreError→Error, CLI 바이너리 feed/feed-cli |
 | 2026-02-26T18:10 | 프로젝트 방향 결정: d2f2-flutter에서 코어 분리 |

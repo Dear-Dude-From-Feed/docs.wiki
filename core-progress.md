@@ -8,9 +8,9 @@
 
 | 항목 | 값 |
 |------|-----|
-| **현재 단계** | CLI 소켓 클라이언트 전환 완료 |
-| **마지막 갱신** | 2026-02-28T01:30 |
-| **다음 작업** | Flutter Desktop GUI |
+| **현재 단계** | 핸드셰이크 + start/stop/status + verbose 완료 (빌드 검증 필요) |
+| **마지막 갱신** | 2026-02-28T02:30 |
+| **다음 작업** | 빌드 검증 → Flutter Desktop GUI |
 
 ---
 
@@ -18,6 +18,8 @@
 
 | 일시 | 내용 |
 |------|------|
+| 2026-02-28T02:30 | 프로토콜 핸드셰이크 (PROTOCOL_VERSION=1, connect 시 자동 검증), feed start/stop/status 서브커맨드 (d2f2d 바이너리 탐색+spawn+소켓 대기), --verbose/-v 옵션 (데몬/CLI 양쪽) |
+| 2026-02-28T02:00 | CLI 원샷 모드 (feed games 등 인자 실행), 데몬 Detach 모드 (--daemon/--stop/--pid/--log, Unix daemonize 크레이트), args 파싱 리팩토링(ParsedArgs 구조체), dispatch_command 함수 추출 |
 | 2026-02-28T01:00 | CLI 소켓 클라이언트 전환: main.rs Engine→SocketClient, 프로토콜 타입 d2f2 크레이트 공유, socket_client.rs 신규 (Unix/Windows 플랫폼별 소켓), CLI args [DB_PATH]→--socket <PATH> |
 | 2026-02-27T22:00 | 명칭 리네이밍: crate d2f2_core→d2f2, D2F2Core→Engine, CoreConfig→Config, CoreError→Error, CoreResult→Result, CLI 바이너리 feed/feed-cli 추가. d2f2d/d2f2_cli/테스트 파일 전체 참조 갱신 |
 | 2026-02-27T17:00 | d2f2d v0.1.0 구현: protocol.rs(Request/Response JSON 프로토콜), handler.rs(Arc<Mutex<Engine>> + broadcast 이벤트), server.rs(Unix socket/Windows Named Pipe), main.rs(CLI args, graceful shutdown) |
