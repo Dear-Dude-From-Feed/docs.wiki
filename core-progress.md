@@ -8,9 +8,9 @@
 
 | 항목 | 값 |
 |------|-----|
-| **현재 단계** | 핸드셰이크 + start/stop/status + verbose 완료 (빌드 검증 필요) |
-| **마지막 갱신** | 2026-02-28T02:30 |
-| **다음 작업** | 빌드 검증 → Flutter Desktop GUI |
+| **현재 단계** | v0.2.0 완료 — CLI 소켓 전환 & 데몬 관리 |
+| **마지막 갱신** | 2026-02-28T04:00 |
+| **다음 작업** | Flutter Desktop GUI |
 
 ---
 
@@ -18,6 +18,7 @@
 
 | 일시 | 내용 |
 |------|------|
+| 2026-02-28T04:00 | v0.2.0 릴리즈: 빌드/통합 테스트 통과, daemonize fork+tokio 이슈 해결(#[tokio::main]→수동 Runtime::new()), collapsible_if clippy 수정 2건, 릴리즈 노트 작성 |
 | 2026-02-28T02:30 | 프로토콜 핸드셰이크 (PROTOCOL_VERSION=1, connect 시 자동 검증), feed start/stop/status 서브커맨드 (d2f2d 바이너리 탐색+spawn+소켓 대기), --verbose/-v 옵션 (데몬/CLI 양쪽) |
 | 2026-02-28T02:00 | CLI 원샷 모드 (feed games 등 인자 실행), 데몬 Detach 모드 (--daemon/--stop/--pid/--log, Unix daemonize 크레이트), args 파싱 리팩토링(ParsedArgs 구조체), dispatch_command 함수 추출 |
 | 2026-02-28T01:00 | CLI 소켓 클라이언트 전환: main.rs Engine→SocketClient, 프로토콜 타입 d2f2 크레이트 공유, socket_client.rs 신규 (Unix/Windows 플랫폼별 소켓), CLI args [DB_PATH]→--socket <PATH> |

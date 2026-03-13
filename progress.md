@@ -8,9 +8,9 @@
 
 | 항목 | 값 |
 |------|-----|
-| **현재 단계** | 핸드셰이크 + start/stop/status + verbose 완료 (빌드 검증 필요) |
-| **마지막 갱신** | 2026-02-28T02:30 |
-| **다음 작업** | 빌드 검증 → Flutter Desktop GUI |
+| **현재 단계** | v0.2.0 완료 — CLI 소켓 전환 & 데몬 관리 |
+| **마지막 갱신** | 2026-02-28T04:00 |
+| **다음 작업** | Flutter Desktop GUI |
 
 ---
 
@@ -19,8 +19,8 @@
 | 프로젝트 | 상태 | 비고 |
 |----------|------|------|
 | **d2f2** | v0.1.0 완료 | 헤드리스 엔진 라이브러리, 진입점: `d2f2::Engine` |
-| **d2f2d** | v0.1.0 완료 | 데몬 프로세스 — 소켓 IPC 서버 |
-| **d2f2_cli** | v0.2.0 소켓 클라이언트 전환 완료 | CLI, 바이너리: `feed` / `feed-cli`, d2f2d 데몬 소켓 연결 |
+| **d2f2d** | v0.2.0 완료 | 데몬 프로세스 — 소켓 IPC 서버, 핸드셰이크, detach/verbose |
+| **d2f2_cli** | v0.2.0 완료 | CLI, 바이너리: `feed` / `feed-cli`, 원샷 모드, start/stop/status |
 | **d2f2-flutter** | Phase 7 완료 (archived) | Flutter UI + 플러그인, 상품화 대상 아님 |
 
 ---
@@ -31,6 +31,7 @@
 
 | 일시 | 내용 |
 |------|------|
+| 2026-02-28T04:00 | v0.2.0 릴리즈: 빌드/통합 테스트 통과, daemonize fork+tokio 이슈 해결(런타임 생성 전 fork), 릴리즈 노트 작성 |
 | 2026-02-28T02:30 | 프로토콜 핸드셰이크(PROTOCOL_VERSION), feed start/stop/status 서브커맨드(d2f2d spawn), --verbose 옵션(데몬/CLI) |
 | 2026-02-28T02:00 | CLI 원샷 모드: `feed games` 등 인자로 즉시 실행, args 파싱 리팩토링. 데몬 Detach 모드: `--daemon`/`--stop`/`--pid`/`--log` (Unix only, daemonize 크레이트) |
 | 2026-02-28T01:00 | CLI 소켓 클라이언트 전환: Engine 직접 사용 → d2f2d 소켓 연결, 프로토콜 타입 d2f2 크레이트로 이동, SocketClient 모듈 신규 작성 |
